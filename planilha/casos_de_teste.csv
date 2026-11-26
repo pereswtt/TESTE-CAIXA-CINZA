@@ -1,0 +1,10 @@
+ID;Cenario;Entrada;Resultado esperado;Resultado obtido;Status;Observacoes;Evidencia
+CT-01;API disponivel;GET /health;HTTP 200 e status ok;;;;prints/CT-01-health.png
+CT-02;Cadastro valido;Email e senha validos;Usuario criado com HTTP 200 ou 201;;;;prints/CT-02-cadastro.png
+CT-03;Cadastro invalido;Senha com menos de 6 caracteres;HTTP 422;;;;prints/CT-03-cadastro-invalido.png
+CT-04;Login valido;Credenciais de usuario existente;HTTP 200 com access_token;;;;prints/CT-04-login.png
+CT-05;Login invalido;Senha incorreta;HTTP 400 ou 401;;;;prints/CT-05-login-invalido.png
+CT-06;Consulta de usuario autenticado;Bearer token valido;HTTP 200 com dados do usuario;;;;prints/CT-06-usuario-autenticado.png
+CT-07;Consulta sem token;Sem header Authorization;HTTP 422;;;;prints/CT-07-sem-token.png
+CT-08;Consulta com token invalido;Bearer token incorreto;HTTP 401;;;;prints/CT-08-token-invalido.png
+CT-09;Recuperacao de senha;Email cadastrado;HTTP 200 com confirmacao generica;;;;prints/CT-09-recuperacao.png

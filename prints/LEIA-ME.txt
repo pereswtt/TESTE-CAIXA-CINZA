@@ -1,0 +1,11 @@
+EVIDENCIAS DA ATIVIDADE
+
+Salve nesta pasta capturas de tela reais das requisicoes executadas no Postman.
+Use os nomes indicados na coluna Evidencia do arquivo:
+planilha/casos_de_teste.csv
+
+As capturas devem mostrar a requisicao, o status HTTP e a resposta. Oculte
+tokens, chaves e outros dados sensiveis antes de publicar.
+
+Nao foram criadas capturas ficticias. Preencha tambem Resultado obtido, Status
+e Observacoes na planilha apos executar cada cenario no ambiente Supabase.

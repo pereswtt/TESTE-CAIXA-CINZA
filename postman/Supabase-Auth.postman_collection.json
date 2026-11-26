@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "Atividade - API de Autenticacao Supabase",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000"},
+    {"key": "supabase_url", "value": "https://SEU-PROJETO.supabase.co"},
+    {"key": "supabase_anon_key", "value": "COLE-AQUI-A-CHAVE-ANON"},
+    {"key": "access_token", "value": ""},
+    {"key": "test_email", "value": "teste@example.com"},
+    {"key": "test_password", "value": "Senha123!"}
+  ],
+  "item": [
+    {
+      "name": "API local",
+      "item": [
+        {
+          "name": "Health",
+          "request": {"method": "GET", "url": "{{base_url}}/health"},
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('API esta saudavel', function () { pm.expect(pm.response.json().status).to.eql('ok'); });"
+          ]}}]
+        },
+        {
+          "name": "Registrar usuario",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}"},
+            "url": "{{base_url}}/auth/register"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status HTTP criado', function () { pm.expect([200,201]).to.include(pm.response.code); });",
+            "pm.test('Resposta contem usuario', function () { pm.expect(pm.response.json()).to.have.property('user'); });"
+          ]}}]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}"},
+            "url": "{{base_url}}/auth/login"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Token de acesso recebido', function () {",
+            "  var json = pm.response.json();",
+            "  pm.expect(json.access_token).to.exist;",
+            "  pm.collectionVariables.set('access_token', json.access_token);",
+            "});"
+          ]}}]
+        },
+        {
+          "name": "Usuario autenticado",
+          "request": {
+            "method": "GET",
+            "header": [{"key": "Authorization", "value": "Bearer {{access_token}}"}],
+            "url": "{{base_url}}/auth/me"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status HTTP 200', function () { pm.response.to.have.status(200); });",
+            "pm.test('Usuario identificado', function () { pm.expect(pm.response.json().email).to.eql(pm.variables.replaceIn('{{test_email}}')); });"
+          ]}}]
+        },
+        {
+          "name": "Recuperar senha",
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\"\n}"},
+            "url": "{{base_url}}/auth/recover"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Status HTTP 200', function () { pm.response.to.have.status(200); });"
+          ]}}]
+        }
+      ]
+    },
+    {
+      "name": "Supabase direto",
+      "item": [
+        {
+          "name": "Criar usuario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "apikey", "value": "{{supabase_anon_key}}"},
+              {"key": "Authorization", "value": "Bearer {{supabase_anon_key}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}"},
+            "url": "{{supabase_url}}/auth/v1/signup"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Criacao ou retorno valido', function () { pm.expect([200,201]).to.include(pm.response.code); });"
+          ]}}]
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "apikey", "value": "{{supabase_anon_key}}"},
+              {"key": "Authorization", "value": "Bearer {{supabase_anon_key}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\",\n  \"password\": \"{{test_password}}\"\n}"},
+            "url": "{{supabase_url}}/auth/v1/token?grant_type=password"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Login concluido', function () { pm.response.to.have.status(200); });",
+            "var json = pm.response.json();",
+            "pm.collectionVariables.set('access_token', json.access_token);"
+          ]}}]
+        },
+        {
+          "name": "Consultar usuario",
+          "request": {
+            "method": "GET",
+            "header": [
+              {"key": "apikey", "value": "{{supabase_anon_key}}"},
+              {"key": "Authorization", "value": "Bearer {{access_token}}"}
+            ],
+            "url": "{{supabase_url}}/auth/v1/user"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Usuario autenticado', function () { pm.response.to.have.status(200); });"
+          ]}}]
+        },
+        {
+          "name": "Recuperar senha",
+          "request": {
+            "method": "POST",
+            "header": [
+              {"key": "apikey", "value": "{{supabase_anon_key}}"},
+              {"key": "Authorization", "value": "Bearer {{supabase_anon_key}}"},
+              {"key": "Content-Type", "value": "application/json"}
+            ],
+            "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{test_email}}\"\n}"},
+            "url": "{{supabase_url}}/auth/v1/recover"
+          },
+          "event": [{"listen": "test", "script": {"exec": [
+            "pm.test('Solicitacao aceita', function () { pm.response.to.have.status(200); });"
+          ]}}]
+        }
+      ]
+    }
+  ]
+}
